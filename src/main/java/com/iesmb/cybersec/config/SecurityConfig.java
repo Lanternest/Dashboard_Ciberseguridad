@@ -66,6 +66,14 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Endpoints públicos únicamente para registro y login inicial
                         .requestMatchers("/api/auth/**").permitAll()
+                        // Frontend estático (HTML, CSS, JS) - la API sigue exigiendo JWT
+                        .requestMatchers(
+                                "/",
+                                "/index.html",
+                                "/css/**",
+                                "/js/**",
+                                "/favicon.ico"
+                        ).permitAll()
                         // Documentación Swagger / OpenAPI
                         .requestMatchers(
                                 "/swagger-ui/**",
