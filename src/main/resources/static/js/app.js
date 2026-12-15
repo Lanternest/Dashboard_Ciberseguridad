@@ -184,6 +184,7 @@ async function loadAllData() {
         loadServers(state.currentServerEndpoint),
         loadFindings(),
         loadAuditLogs(),
+        loadMyScans(),
         loadCves()
     ]);
 }
@@ -333,6 +334,54 @@ async function loadAuditLogs() {
     }
 }
 
+async function loadMyScans() {
+    const tbody = document.getElementById("scans-tbody");
+    if (!tbody) return;
+
+    tbody.innerHTML = `<tr><td colspan="7" class="empty-cell">Consultando tu historial...</td></tr>`;
+
+    const scannerTool = document.getElementById("scan-tool-filter").value.trim();
+    const status = document.getElementById("scan-status-filter").value;
+    const params = new URLSearchParams();
+
+    if (scannerTool) params.set("scannerTool", scannerTool);
+    if (status) params.set("status", status);
+
+    const query = params.toString();
+    const endpoint = query ? `/api/scans/mine?${query}` : "/api/scans/mine";
+
+    try {
+        const scans = await apiFetch(endpoint);
+        if (!scans.length) {
+            tbody.innerHTML = `<tr><td colspan="7" class="empty-cell">No hay escaneos para los filtros seleccionados.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = scans.map(scan => {
+            const statusClass = {
+                COMPLETED: "badge-success",
+                FAILED: "badge-danger",
+                IN_PROGRESS: "badge-info",
+                PENDING: "badge-warn"
+            }[scan.status] || "badge-neutral";
+
+            return `
+                <tr>
+                    <td><strong>${escapeHtml(scan.scanCode)}</strong><span class="subtext">#${escapeHtml(scan.id)}</span></td>
+                    <td>${escapeHtml(scan.scannerTool)}</td>
+                    <td><span class="badge ${statusClass}">${escapeHtml(scan.status)}</span></td>
+                    <td><code>${escapeHtml(scan.targetRange)}</code></td>
+                    <td>${formatDate(scan.startedAt)}</td>
+                    <td>${escapeHtml(scan.findingsCount ?? 0)}</td>
+                    <td>${escapeHtml(scan.summary || "-")}</td>
+                </tr>
+            `;
+        }).join("");
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-cell">No se pudo cargar el historial: ${escapeHtml(err.message)}</td></tr>`;
+    }
+}
+
 async function loadCves() {
     try {
         state.cvesCache = await apiFetch("/api/cves");
@@ -399,6 +448,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
         document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
         btn.classList.add("active");
         document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+        if (btn.dataset.tab === "scans") loadMyScans();
     });
 });
 
@@ -506,6 +556,19 @@ document.getElementById("mitigate-form").addEventListener("submit", async (e) =>
         showAlert(err.message, "error");
     }
 });
+
+// Filtros del historial personal de escaneos
+document.getElementById("scan-filters-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    loadMyScans();
+});
+
+document.getElementById("clear-scan-filters-btn").addEventListener("click", () => {
+    document.getElementById("scan-filters-form").reset();
+    loadMyScans();
+});
+
+document.getElementById("refresh-scans-btn").addEventListener("click", () => loadMyScans());
 
 // Refrescar auditoría
 document.getElementById("refresh-audit-btn").addEventListener("click", () => loadAuditLogs());

@@ -474,3 +474,37 @@ input:focus, select:focus, textarea:focus {
     .form-row { grid-template-columns: 1fr; }
     .container { padding: 14px; }
 }
+
+
+/* ================= HISTORIAL PERSONAL DE ESCANEOS ================= */
+.scan-filter-panel {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) auto;
+    align-items: end;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 18px;
+}
+
+.scan-filter-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#scans-tbody code {
+    white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+    .scan-filter-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .scan-filter-actions .btn {
+        flex: 1;
+    }
+}
