@@ -99,6 +99,7 @@
                 <button class="tab-btn active" data-tab="servers">🖥️ Servidores (Consultas Nativas)</button>
                 <button class="tab-btn" data-tab="findings">🐛 Vulnerabilidades &amp; CVEs</button>
                 <button class="tab-btn" data-tab="audit">📋 Auditoría Forense</button>
+                <button class="tab-btn" data-tab="scans">🛡️ Mis escaneos</button>
             </nav>
 
             <section id="tab-servers" class="tab-panel active">
@@ -180,6 +181,57 @@
                         </thead>
                         <tbody id="audit-tbody">
                             <tr><td colspan="6" class="empty-cell">Cargando registros de auditoría...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 4: HISTORIAL PERSONAL DE ESCANEOS -->
+            <section id="tab-scans" class="tab-panel hidden">
+                <div class="panel-header">
+                    <div>
+                        <h3>Mi historial de escaneos</h3>
+                        <p class="muted-text">Consultá únicamente los escaneos asociados a tu usuario.</p>
+                    </div>
+                    <button id="refresh-scans-btn" class="btn btn-outline btn-sm">🔄 Actualizar</button>
+                </div>
+
+                <form id="scan-filters-form" class="scan-filter-panel">
+                    <div class="form-group">
+                        <label for="scan-tool-filter">Herramienta</label>
+                        <input id="scan-tool-filter" type="text" placeholder="Ej.: Nessus, OpenVAS, Trivy">
+                    </div>
+                    <div class="form-group">
+                        <label for="scan-status-filter">Estado</label>
+                        <select id="scan-status-filter">
+                            <option value="">Todos los estados</option>
+                            <option value="PENDING">Pendiente</option>
+                            <option value="IN_PROGRESS">En progreso</option>
+                            <option value="COMPLETED">Completado</option>
+                            <option value="FAILED">Fallido</option>
+                        </select>
+                    </div>
+                    <div class="scan-filter-actions">
+                        <button type="submit" class="btn btn-primary btn-sm">Aplicar filtros</button>
+                        <button type="button" id="clear-scan-filters-btn" class="btn btn-outline btn-sm">Limpiar</button>
+                    </div>
+                </form>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Herramienta</th>
+                                <th>Estado</th>
+                                <th>Objetivo</th>
+                                <th>Fecha de inicio</th>
+                                <th>Hallazgos</th>
+                                <th>Resumen</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scans-tbody">
+                            <tr><td colspan="7" class="empty-cell">Cargando tu historial...</td></tr>
                         </tbody>
                     </table>
                 </div>
