@@ -8,9 +8,6 @@
 </head>
 <body>
 
-    <!-- =====================================================
-         VISTA DE LOGIN (AUTENTICACIÓN JWT DE VIDA ÚTIL CORTA)
-         ===================================================== -->
     <main id="login-view" class="login-container">
         <div class="login-card">
             <div class="login-header">
@@ -49,11 +46,7 @@
         </div>
     </main>
 
-    <!-- =====================================================
-         VISTA PRINCIPAL DEL DASHBOARD
-         ===================================================== -->
     <div id="dashboard-view" class="hidden">
-        <!-- Barra superior -->
         <header class="topbar">
             <div class="topbar-left">
                 <span class="brand">🛡️ CyberSec Audit Dashboard</span>
@@ -73,10 +66,8 @@
         </header>
 
         <div class="container">
-            <!-- Mensajes globales -->
             <div id="global-alert" class="alert hidden"></div>
 
-            <!-- Tarjetas de Métricas -->
             <section class="metrics-grid" id="metrics-section">
                 <div class="metric-card">
                     <span class="metric-label">Servidores Totales</span>
@@ -104,14 +95,12 @@
                 </div>
             </section>
 
-            <!-- Navegación por Pestañas -->
             <nav class="tabs">
                 <button class="tab-btn active" data-tab="servers">🖥️ Servidores (Consultas Nativas)</button>
                 <button class="tab-btn" data-tab="findings">🐛 Vulnerabilidades &amp; CVEs</button>
                 <button class="tab-btn" data-tab="audit">📋 Auditoría Forense</button>
             </nav>
 
-            <!-- PESTAÑA 1: SERVIDORES -->
             <section id="tab-servers" class="tab-panel active">
                 <div class="panel-header">
                     <div class="filter-bar">
@@ -144,7 +133,6 @@
                 </div>
             </section>
 
-            <!-- PESTAÑA 2: VULNERABILIDADES -->
             <section id="tab-findings" class="tab-panel hidden">
                 <div class="panel-header">
                     <h3>Hallazgos de Vulnerabilidades y Trazabilidad</h3>
@@ -172,7 +160,6 @@
                 </div>
             </section>
 
-            <!-- PESTAÑA 3: AUDITORÍA FORENSE -->
             <section id="tab-audit" class="tab-panel hidden">
                 <div class="panel-header">
                     <h3>Logs de Auditoría de Seguridad (MySQL)</h3>
@@ -200,9 +187,6 @@
         </div>
     </div>
 
-    <!-- =====================================================
-         MODAL: REGISTRAR SERVIDOR
-         ===================================================== -->
     <div id="server-modal" class="modal hidden">
         <div class="modal-content">
             <div class="modal-header">
@@ -257,9 +241,6 @@
         </div>
     </div>
 
-    <!-- =====================================================
-         MODAL: REPORTAR VULNERABILIDAD
-         ===================================================== -->
     <div id="finding-modal" class="modal hidden">
         <div class="modal-content">
             <div class="modal-header">
@@ -298,9 +279,6 @@
         </div>
     </div>
 
-    <!-- =====================================================
-         MODAL: MITIGAR VULNERABILIDAD
-         ===================================================== -->
     <div id="mitigate-modal" class="modal hidden">
         <div class="modal-content">
             <div class="modal-header">

@@ -36,7 +36,6 @@ public class DataInitializer implements CommandLineRunner {
 
         log.info("Iniciando sembrado (seeding) de datos de ciberseguridad y auditoría...");
 
-        // 1. Usuarios con roles
         User admin = userRepository.save(User.builder()
                 .username("admin")
                 .password(passwordEncoder.encode("Admin123!"))
@@ -66,7 +65,6 @@ public class DataInitializer implements CommandLineRunner {
 
         log.info("Usuarios creados: admin/Admin123!, auditor/Auditor123!, operator/Operator123!");
 
-        // 2. Catálogo de CVEs
         Cve cveLog4j = cveRepository.save(Cve.builder()
                 .cveCode("CVE-2021-44228")
                 .title("Apache Log4j Remote Code Execution (Log4Shell)")
@@ -117,7 +115,6 @@ public class DataInitializer implements CommandLineRunner {
                 .remediationGuide("Actualizar Confluence a versiones 8.3.3, 8.4.3, 8.5.2 o superiores.")
                 .build());
 
-        // 3. Activos de red (Servidores)
         ServerAsset srvProdWeb = serverRepository.save(ServerAsset.builder()
                 .hostname("srv-prod-web01")
                 .ipAddress("198.51.100.14")
@@ -140,7 +137,7 @@ public class DataInitializer implements CommandLineRunner {
                 .osVersion("7.9")
                 .environment(Environment.PRODUCTION)
                 .isExposed(true)
-                .isOutdatedOs(true) // Expuesto y desactualizado (Riesgo máximo)
+                .isOutdatedOs(true)
                 .status(ServerStatus.ONLINE)
                 .location("Datacenter Buenos Aires - DMZ")
                 .description("Gateway perimetral y balanceador DMZ obsoleto")
@@ -154,7 +151,7 @@ public class DataInitializer implements CommandLineRunner {
                 .osVersion("2008 R2")
                 .environment(Environment.STAGING)
                 .isExposed(false)
-                .isOutdatedOs(true) // SO fuera de soporte
+                .isOutdatedOs(true)
                 .status(ServerStatus.ONLINE)
                 .location("Site Secundario Córdoba - Rack B1")
                 .description("Base de datos de facturación histórica heredada")
@@ -188,7 +185,6 @@ public class DataInitializer implements CommandLineRunner {
                 .description("API Gateway público para integraciones de clientes")
                 .build());
 
-        // 4. Escaneos de vulnerabilidades
         VulnerabilityScan scanNessus = scanRepository.save(VulnerabilityScan.builder()
                 .scanCode("SCAN-202610-001")
                 .scannerTool("Nessus Professional v10.7")
@@ -213,8 +209,6 @@ public class DataInitializer implements CommandLineRunner {
                 .summary("Escaneo interno de la red corporativa y servidores heredados.")
                 .build());
 
-        // 5. Hallazgos de vulnerabilidades con auditoría obligatoria
-        // Finding 1: Activo en servidor expuesto con Log4Shell (Riesgo Crítico)
         findingRepository.save(VulnerabilityFinding.builder()
                 .server(srvEdgeGateway)
                 .cve(cveLog4j)
@@ -227,7 +221,6 @@ public class DataInitializer implements CommandLineRunner {
                 .reporterIp("192.168.10.55")
                 .build());
 
-        // Finding 2: Activo en servidor perimetral con HTTP/2 Rapid Reset
         findingRepository.save(VulnerabilityFinding.builder()
                 .server(srvProdWeb)
                 .cve(cveHttp2)
@@ -240,7 +233,6 @@ public class DataInitializer implements CommandLineRunner {
                 .reporterIp("192.168.10.55")
                 .build());
 
-        // Finding 3: Activo en base de datos heredada con EternalBlue
         findingRepository.save(VulnerabilityFinding.builder()
                 .server(srvLegacyDb)
                 .cve(cveEternalBlue)
@@ -253,7 +245,6 @@ public class DataInitializer implements CommandLineRunner {
                 .reporterIp("10.0.1.5")
                 .build());
 
-        // Finding 4: Mitigado en servidor DMZ API
         findingRepository.save(VulnerabilityFinding.builder()
                 .server(srvDmzApi)
                 .cve(cveXz)
@@ -270,7 +261,6 @@ public class DataInitializer implements CommandLineRunner {
                 .mitigationNotes("Se revirtió paquete liblzma a la versión 5.4.5 y se reinició el servicio SSHD.")
                 .build());
 
-        // 6. Logs en tabla de auditoría central
         auditLogRepository.save(SecurityAuditLog.builder()
                 .eventType(AuditEventType.SERVER_REGISTERED)
                 .action("Registro de servidor perimetral crítico")

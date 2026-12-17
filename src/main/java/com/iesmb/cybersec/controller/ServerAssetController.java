@@ -76,10 +76,6 @@ public class ServerAssetController {
         return ResponseEntity.ok(serverService.getServerById(id));
     }
 
-    // =========================================================================
-    // ENDPOINTS DE CONSULTAS NATIVAS EXIGIDAS (@Query nativeQuery = true)
-    // =========================================================================
-
     @Operation(summary = "Filtrar rápidamente activos de red expuestos (Consulta Nativa JPA)",
             description = "Ejecuta una consulta nativa optimizada en MySQL: SELECT s.* FROM servers s WHERE s.is_exposed = 1")
     @GetMapping("/exposed")

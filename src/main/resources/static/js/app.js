@@ -1,7 +1,3 @@
-// =========================================================================
-// DASHBOARD DE CIBERSEGURIDAD - CLIENTE FRONTEND (VANILLA JS + JWT)
-// =========================================================================
-
 const state = {
     token: null,
     username: null,
@@ -13,7 +9,6 @@ const state = {
     cvesCache: []
 };
 
-// ================= ELEMENTOS DEL DOM =================
 const loginView = document.getElementById("login-view");
 const dashboardView = document.getElementById("dashboard-view");
 const loginForm = document.getElementById("login-form");
@@ -22,7 +17,6 @@ const globalAlert = document.getElementById("global-alert");
 const countdownEl = document.getElementById("jwt-countdown");
 const jwtTimerBox = document.querySelector(".jwt-timer");
 
-// ================= UTILIDADES =================
 function showAlert(message, type = "success") {
     globalAlert.textContent = message;
     globalAlert.className = `alert alert-${type}`;
@@ -58,7 +52,6 @@ function severityBadge(severity) {
     return `<span class="badge ${map[severity] || "badge-neutral"}">${escapeHtml(severity)}</span>`;
 }
 
-// ================= CLIENTE HTTP CON JWT =================
 async function apiFetch(url, options = {}) {
     const headers = {
         "Content-Type": "application/json",
@@ -71,7 +64,6 @@ async function apiFetch(url, options = {}) {
 
     const response = await fetch(url, { ...options, headers });
 
-    // Si el token expiró o fue rechazado (401 Unauthorized), cerramos sesión
     if (response.status === 401 && url !== "/api/auth/login") {
         logout("Tu token JWT de vida útil corta expiró. Inicia sesión nuevamente.");
         throw new Error("Sesión expirada (401 Unauthorized)");
@@ -88,7 +80,6 @@ async function apiFetch(url, options = {}) {
     return data;
 }
 
-// ================= AUTENTICACIÓN Y TEMPORIZADOR JWT =================
 function startJwtCountdown() {
     clearInterval(state.countdownInterval);
 
@@ -137,7 +128,6 @@ function restoreSession() {
             return true;
         }
     } catch (_) {
-        // Ignorar datos corruptos
     }
     sessionStorage.removeItem("cybersec_session");
     return false;
@@ -149,7 +139,6 @@ function enterDashboard() {
     document.getElementById("current-user").textContent = state.username;
     document.getElementById("current-role").textContent = state.role;
 
-    // Mostrar/ocultar botón de registro de servidores según rol
     const canManageServers = state.role === "ROLE_ADMIN" || state.role === "ROLE_OPERATOR";
     document.getElementById("open-server-modal-btn").classList.toggle("hidden", !canManageServers);
 
@@ -177,7 +166,6 @@ function logout(reasonMessage = null) {
     }
 }
 
-// ================= CARGA DE DATOS =================
 async function loadAllData() {
     await Promise.allSettled([
         loadMetrics(),
@@ -301,7 +289,6 @@ async function loadFindings() {
 async function loadAuditLogs() {
     const tbody = document.getElementById("audit-tbody");
 
-    // Solo ROLE_ADMIN y ROLE_AUDITOR tienen acceso a /api/audit-logs/**
     if (state.role === "ROLE_OPERATOR") {
         tbody.innerHTML = `<tr><td colspan="6" class="empty-cell">Acceso restringido: solo ADMIN y AUDITOR pueden consultar los logs forenses (403 Forbidden).</td></tr>`;
         return;
@@ -341,7 +328,6 @@ async function loadCves() {
     }
 }
 
-// ================= MODALES Y FORMULARIOS =================
 function openModal(id) {
     document.getElementById(id).classList.remove("hidden");
 }
@@ -358,9 +344,6 @@ window.openMitigateModal = function(findingId, cveCode, hostname) {
     openModal("mitigate-modal");
 };
 
-// ================= EVENT LISTENERS =================
-
-// Botones de credenciales rápidas en Login
 document.querySelectorAll(".chip-btn").forEach(btn => {
     btn.addEventListener("click", () => {
         document.getElementById("username").value = btn.dataset.user;
@@ -368,7 +351,6 @@ document.querySelectorAll(".chip-btn").forEach(btn => {
     });
 });
 
-// Submit Login
 loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     loginError.classList.add("hidden");
@@ -389,10 +371,8 @@ loginForm.addEventListener("submit", async (e) => {
     }
 });
 
-// Logout
 document.getElementById("logout-btn").addEventListener("click", () => logout());
 
-// Pestañas
 document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -402,7 +382,6 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     });
 });
 
-// Filtros nativos de servidores
 document.querySelectorAll(".filter-btn").forEach(btn => {
     btn.addEventListener("click", () => {
         document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
@@ -411,18 +390,15 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
     });
 });
 
-// Cerrar modales
 document.querySelectorAll("[data-close]").forEach(btn => {
     btn.addEventListener("click", () => closeModal(btn.dataset.close));
 });
 
-// Abrir modal Registrar Servidor
 document.getElementById("open-server-modal-btn").addEventListener("click", () => {
     document.getElementById("server-form").reset();
     openModal("server-modal");
 });
 
-// Guardar Servidor
 document.getElementById("server-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const payload = {
@@ -446,7 +422,6 @@ document.getElementById("server-form").addEventListener("submit", async (e) => {
     }
 });
 
-// Abrir modal Reportar Vulnerabilidad
 document.getElementById("open-finding-modal-btn").addEventListener("click", async () => {
     if (!state.serversCache.length) {
         state.serversCache = await apiFetch("/api/servers");
@@ -468,7 +443,6 @@ document.getElementById("open-finding-modal-btn").addEventListener("click", asyn
     openModal("finding-modal");
 });
 
-// Guardar Vulnerabilidad
 document.getElementById("finding-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const payload = {
@@ -488,7 +462,6 @@ document.getElementById("finding-form").addEventListener("submit", async (e) => 
     }
 });
 
-// Confirmar Mitigación
 document.getElementById("mitigate-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const id = document.getElementById("mitigate-finding-id").value;
@@ -507,10 +480,8 @@ document.getElementById("mitigate-form").addEventListener("submit", async (e) =>
     }
 });
 
-// Refrescar auditoría
 document.getElementById("refresh-audit-btn").addEventListener("click", () => loadAuditLogs());
 
-// ================= INICIO =================
 if (restoreSession()) {
     enterDashboard();
 }

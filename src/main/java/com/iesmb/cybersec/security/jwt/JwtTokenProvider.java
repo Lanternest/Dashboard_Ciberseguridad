@@ -36,21 +36,16 @@ public class JwtTokenProvider {
 
     private SecretKey initKey(String secretString) {
         try {
-            // Intentamos decodificar Base64 si tiene la longitud y formato correcto
             byte[] keyBytes = Decoders.BASE64.decode(secretString);
             if (keyBytes.length >= 32) {
                 return Keys.hmacShaKeyFor(keyBytes);
             }
         } catch (Exception ignored) {
-            // Si no es Base64 válido, usamos UTF-8 asegurando al menos 256 bits
         }
         byte[] keyBytes = secretString.getBytes(StandardCharsets.UTF_8);
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
-    /**
-     * Genera un token JWT con vida útil muy corta para el usuario autenticado.
-     */
     public String generateToken(Authentication authentication) {
         String username = authentication.getName();
         List<String> roles = authentication.getAuthorities().stream()
@@ -86,9 +81,6 @@ public class JwtTokenProvider {
                 .compact();
     }
 
-    /**
-     * Extrae el nombre de usuario (subject) del token.
-     */
     public String getUsernameFromToken(String token) {
         Claims claims = Jwts.parser()
                 .verifyWith(secretKey)
@@ -98,9 +90,6 @@ public class JwtTokenProvider {
         return claims.getSubject();
     }
 
-    /**
-     * Obtiene la fecha de expiración del token.
-     */
     public Date getExpirationDateFromToken(String token) {
         Claims claims = Jwts.parser()
                 .verifyWith(secretKey)
@@ -110,9 +99,6 @@ public class JwtTokenProvider {
         return claims.getExpiration();
     }
 
-    /**
-     * Valida la firma y vigencia temporal del token JWT.
-     */
     public boolean validateToken(String token) {
         try {
             Jwts.parser()

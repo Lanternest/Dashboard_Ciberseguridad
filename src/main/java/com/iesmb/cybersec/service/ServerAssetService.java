@@ -144,10 +144,6 @@ public class ServerAssetService {
         return mapToResponse(server);
     }
 
-    // =========================================================================
-    // FILTROS RÁPIDOS MEDIANTE CONSULTAS NATIVAS JPA (@Query nativeQuery = true)
-    // =========================================================================
-
     @Transactional(readOnly = true)
     public List<ServerAssetResponse> getExposedServers() {
         return serverRepository.findExposedServersNative().stream()

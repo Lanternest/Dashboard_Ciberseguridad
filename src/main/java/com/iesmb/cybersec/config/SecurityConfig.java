@@ -55,18 +55,12 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                // Deshabilitar CSRF dado que usamos tokens JWT en arquitectura stateless
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                // Manejo centralizado de errores 401 Unauthorized
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
-                // Sesiones Stateless (sin cookies de sesión ni estado en servidor)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // AUTENTICACIÓN FORZADA EN TODOS LOS ENDPOINTS (Requisito clave)
                 .authorizeHttpRequests(auth -> auth
-                        // Endpoints públicos únicamente para registro y login inicial
                         .requestMatchers("/api/auth/**").permitAll()
-                        // Frontend estático (HTML, CSS, JS) - la API sigue exigiendo JWT
                         .requestMatchers(
                                 "/",
                                 "/index.html",
@@ -74,13 +68,11 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/favicon.ico"
                         ).permitAll()
-                        // Documentación Swagger / OpenAPI
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui.html"
                         ).permitAll()
-                        // Cualquier otra petición al sistema exige autenticación forzada por token JWT
                         .anyRequest().authenticated()
                 );
 

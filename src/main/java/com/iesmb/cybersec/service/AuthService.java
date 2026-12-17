@@ -52,7 +52,6 @@ public class AuthService {
                     .findFirst()
                     .orElse("ROLE_OPERATOR");
 
-            // Registro de auditoría de autenticación exitosa
             auditLogService.logEvent(
                     AuditEventType.USER_LOGIN_SUCCESS,
                     "Autenticación exitosa en sistema y generación de token JWT de corta vida útil (" + expirationSeconds + "s)",
@@ -73,7 +72,6 @@ public class AuthService {
                     .build();
 
         } catch (BadCredentialsException ex) {
-            // Registro de auditoría de intento fallido (Alerta de seguridad)
             auditLogService.logEvent(
                     AuditEventType.USER_LOGIN_FAILED,
                     "Intento de inicio de sesión fallido con credenciales inválidas",

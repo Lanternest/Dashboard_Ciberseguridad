@@ -1,0 +1,335 @@
+================================================================================
+GUIA COMPLETA DE ARQUITECTURA, FLUJOS Y BASE DE DATOS
+Dashboard de Auditoria y Reportes de Ciberseguridad
+(Spring Boot 3.3 + Java 21 + Spring Security JWT + JPA + MySQL)
+================================================================================
+
+
+1. OBJETIVO DEL PROYECTO Y REQUISITOS CUMPLIDOS
+--------------------------------------------------------------------------------
+El sistema es una API REST con interfaz web de administracion (Dashboard SOC)
+orientada a administradores de sistemas y auditores de ciberseguridad para:
+- Registrar activos de red (servidores, hostnames, direcciones IP, sistemas
+  operativos, versiones y estado de exposicion).
+- Centralizar resultados de escaneos de vulnerabilidades (Nessus, OpenVAS, etc.).
+- Mantener un catalogo de vulnerabilidades conocidas (CVEs) con puntajes CVSS
+  y guias de remediacion.
+- Auditar de forma trazable cada accion de seguridad en MySQL.
+
+Cumplimiento de los 3 ejes tecnicos pedidos:
+
+  [1] Spring Security + JWT (Vida util muy corta)
+      - Autenticacion forzada en todos los endpoints /api/** (stateless, sin
+        cookies de sesion).
+      - Tokens firmados con HMAC-SHA256 y vida util de 5 minutos (300000 ms)
+        por la alta sensibilidad del acceso administrativo.
+      - Control de roles: ROLE_ADMIN, ROLE_AUDITOR y ROLE_OPERATOR.
+      - Archivos clave: SecurityConfig.java, JwtTokenProvider.java,
+        JwtAuthenticationFilter.java, JwtAuthenticationEntryPoint.java.
+
+  [2] Spring Data JPA (Consultas SQL Nativas con @Query)
+      - Repositorios con consultas SQL nativas (nativeQuery = true) optimizadas
+        con indices en MySQL para filtrar rapidamente activos expuestos a
+        internet, sistemas operativos desactualizados, riesgo critico combinado
+        y distribucion de sistemas operativos.
+      - Archivos clave: ServerAssetRepository.java,
+        VulnerabilityFindingRepository.java, SecurityAuditLogRepository.java.
+
+  [3] MySQL (Tablas de Auditoria en dos niveles)
+      - Nivel 1 (vulnerability_findings): registra quien reporto la falla,
+        cuando, desde que IP, quien la mitigo, cuando, desde que IP y notas.
+      - Nivel 2 (security_audit_logs): bitacora forense central que registra
+        cada evento transversal del sistema usando referencia polimorfica.
+      - Archivos clave: VulnerabilityFinding.java, SecurityAuditLog.java,
+        ClientIpUtil.java, SecurityAuditLogService.java.
+
+
+2. ARQUITECTURA MODELO-VISTA-CONTROLADOR (MVC) POR CAPAS
+--------------------------------------------------------------------------------
+En una API REST moderna con Spring Boot, el patron MVC se organiza como una
+arquitectura por capas desacoplada donde el backend responde JSON y el frontend
+(HTML + CSS + JS dentro de static/) actua como vista:
+
+  [Navegador / Swagger UI]
+             |
+             | HTTP + Header "Authorization: Bearer <TOKEN_JWT>"
+             v
+  [JwtAuthenticationFilter]  --> Valida firma y vigencia (5 min)
+             |
+             v
+  [Controllers]              --> Reciben la peticion, validan @Valid y roles
+             |
+             v
+  [Services]                 --> Logica de negocio, transacciones y auditoria
+             |
+             v
+  [Repositories + Entidades] --> Consultas JPA y SQL Nativas (@Query)
+             |
+             v
+  [MySQL: cybersec_dashboard_db]
+
+Responsabilidad de cada paquete (src/main/java/com/iesmb/cybersec):
+- CybersecurityDashboardApplication.java: Punto de entrada de Spring Boot.
+- config/:
+    * SecurityConfig.java: Reglas HTTP, CORS, Stateless, BCrypt y filtro JWT.
+    * OpenApiConfig.java: Configuracion de Swagger UI con Bearer Auth.
+    * DataInitializer.java: Sembrado automatico de usuarios, CVEs y servidores.
+- security/jwt/:
+    * JwtTokenProvider.java: Genera, firma y valida tokens JWT (300 segundos).
+    * JwtAuthenticationFilter.java: Intercepta cada peticion HTTP.
+    * JwtAuthenticationEntryPoint.java: Responde 401 Unauthorized en JSON.
+- security/user/:
+    * CustomUserDetails.java y CustomUserDetailsService.java: Cargan el usuario
+      desde MySQL para Spring Security.
+- model/entity/: Clases Java mapeadas 1 a 1 con las 6 tablas de MySQL.
+- model/enums/: Enums (Role, Severity, Environment, ServerStatus, FindingStatus,
+  ScanStatus, AuditEventType).
+- dto/request/ y dto/response/: Objetos de entrada/salida JSON. Evitan exponer
+  contrasenas, previenen bucles infinitos de serializacion y validan datos con
+  @Valid sin ensuciar las entidades de base de datos.
+- dto/projection/: OsCountProjection para agregaciones SQL nativas (GROUP BY).
+- repository/: Interfaces JpaRepository con consultas SQL nativas.
+- service/: Reglas de negocio y registro obligatorio en auditoria.
+- controller/: Endpoints REST y control de acceso @PreAuthorize.
+- exception/: Excepciones personalizadas y GlobalExceptionHandler.
+- util/ClientIpUtil.java: Extrae y normaliza la IP real del cliente.
+- src/main/resources/static/: Frontend (index.html, css/styles.css, js/app.js).
+
+
+3. CONEXION ENTRE EL FRONTEND Y EL BACKEND
+--------------------------------------------------------------------------------
+El frontend vive en src/main/resources/static/ y lo sirve el mismo servidor
+Tomcat embebido de Spring Boot en http://localhost:8080/ (no requiere Node.js
+ni levantar un segundo servidor).
+
+Como funciona paso a paso:
+1. Al abrir http://localhost:8080/, SecurityConfig.java permite descargar solo
+   los archivos estaticos (/, /index.html, /css/**, /js/**). Todos los
+   endpoints /api/** siguen exigiendo JWT.
+2. En el login, app.js envia POST /api/auth/login con { username, password }.
+3. El backend valida en MySQL y devuelve { token, expiresInSeconds: 300, role }.
+4. app.js guarda la sesion en sessionStorage (clave "cybersec_session") e
+   inicia un contador regresivo de 05:00 en la barra superior.
+5. Todas las llamadas del dashboard pasan por la funcion apiFetch(url, options)
+   en app.js, que agrega automaticamente:
+      Authorization: Bearer <token>
+6. Si el token vence (llego a 00:00 o el backend responde 401 Unauthorized),
+   app.js cierra la sesion automaticamente y devuelve al usuario al login.
+7. Aunque el frontend oculte botones segun el rol, la seguridad real la impone
+   el backend con @PreAuthorize (si alguien intenta saltar el frontend usando
+   Postman o Swagger sin permisos, Spring Security responde 403 Forbidden).
+
+
+4. SEGURIDAD: SPRING SECURITY 6 + JWT + RBAC
+--------------------------------------------------------------------------------
+Por que Stateless + JWT de 5 minutos:
+- Stateless: El servidor no guarda sesiones en memoria RAM. Cada peticion trae
+  su propio token firmado.
+- 5 minutos (300000 ms en application.properties): Al administrar servidores
+  criticos y vulnerabilidades explotables, una expiracion muy corta minimiza el
+  dano si un token es interceptado.
+
+Matriz de permisos por Rol (@PreAuthorize):
+- ROLE_ADMIN: Acceso total (servidores, eliminar servidores, CVEs, escaneos,
+  hallazgos, mitigar y logs de auditoria forense).
+- ROLE_AUDITOR: Puede ver todo, registrar CVEs, registrar escaneos, reportar
+  hallazgos y consultar logs de auditoria forense. No puede crear/eliminar
+  servidores ni mitigar (recibe 403 Forbidden).
+- ROLE_OPERATOR: Puede registrar/editar servidores, registrar escaneos,
+  reportar hallazgos y mitigar vulnerabilidades. No puede eliminar servidores,
+  crear CVEs ni ver logs de auditoria forense (recibe 403 Forbidden).
+
+
+5. FLUJOS COMPLETOS DEL PROGRAMA (PASO A PASO)
+--------------------------------------------------------------------------------
+FLUJO A - ARRANQUE Y SEMBRADO (DataInitializer):
+1. Spring Boot inicia Tomcat en el puerto 8080 y conecta con MySQL.
+2. Hibernate crea o actualiza las 6 tablas (ddl-auto=update).
+3. DataInitializer revisa si la tabla users esta vacia. Si lo esta, siembra:
+   - Usuarios (con password encriptada en BCrypt):
+       admin / Admin123!       (ROLE_ADMIN)
+       auditor / Auditor123!   (ROLE_AUDITOR)
+       operator / Operator123! (ROLE_OPERATOR)
+   - 5 CVEs reales (Log4Shell, EternalBlue, XZ Utils, HTTP/2 Rapid Reset,
+     Confluence).
+   - 5 servidores (publicos/internos, SO actualizados y desactualizados).
+   - 2 escaneos, 4 hallazgos (3 activos, 1 mitigado) y 3 logs iniciales.
+
+FLUJO B - LOGIN:
+  Usuario -> POST /api/auth/login -> AuthController -> AuthService
+  -> AuthenticationManager (verifica BCrypt en tabla users)
+  -> JwtTokenProvider (genera JWT valido por 300s)
+  -> SecurityAuditLogService (guarda USER_LOGIN_SUCCESS + IP de origen)
+  -> Devuelve AuthResponse JSON al frontend.
+
+FLUJO C - FILTROS RAPIDOS DE SERVIDORES (Consultas Nativas):
+  Clic en filtro del dashboard -> GET /api/servers/exposed (o outdated-os,
+  exposed-and-outdated, critical-risk) -> JwtAuthenticationFilter valida JWT
+  -> ServerAssetController -> ServerAssetService -> ServerAssetRepository
+  ejecuta @Query(nativeQuery = true) en MySQL -> Devuelve lista JSON.
+
+FLUJO D - REPORTE DE VULNERABILIDAD (Auditoría automatica):
+  1. POST /api/findings con { serverId, cveCode, port, protocol }.
+  2. VulnerabilityFindingService extrae el usuario desde el JWT (nunca del JSON)
+     y la IP real desde ClientIpUtil.
+  3. Valida existencia del servidor, del CVE y que no haya un duplicado activo
+     en el mismo puerto (consulta nativa countActiveDuplicateFindingsNative).
+  4. Inserta en vulnerability_findings con status = DETECTED, reported_by,
+     reported_at y reporter_ip.
+  5. Inserta el evento VULNERABILITY_REPORTED en security_audit_logs.
+
+FLUJO E - MITIGACION DE VULNERABILIDAD:
+  1. PUT /api/findings/{id}/mitigate con { mitigationNotes }.
+  2. Solo permitido a ROLE_ADMIN y ROLE_OPERATOR.
+  3. Verifica que no este ya mitigada.
+  4. Actualiza vulnerability_findings: status = MITIGATED, mitigated_by,
+     mitigated_at, mitigator_ip y mitigation_notes.
+  5. Inserta el evento VULNERABILITY_MITIGATED en security_audit_logs.
+
+FLUJO F - DETECCION DE IP (ClientIpUtil):
+  Revisa cabeceras de proxy (X-Forwarded-For, etc.). Si no existen, usa
+  request.getRemoteAddr(). Si recibe IPv6 loopback (0:0:0:0:0:0:0:1 o ::1), lo
+  normaliza a 127.0.0.1.
+
+FLUJO G - MANEJO GLOBAL DE ERRORES (GlobalExceptionHandler):
+  Captura excepciones en toda la API y responde JSON uniforme con timestamp,
+  status, error, message y path:
+  - ResourceNotFoundException      -> 404 Not Found
+  - BadRequestException            -> 400 Bad Request
+  - MethodArgumentNotValidException -> 400 Bad Request (+ fieldErrors)
+  - BadCredentialsException        -> 401 Unauthorized
+  - AccessDeniedException          -> 403 Forbidden
+  - Exception                      -> 500 Internal Server Error
+
+
+6. BASE DE DATOS MYSQL: LAS 6 TABLAS Y SUS RELACIONES
+--------------------------------------------------------------------------------
+Esquema de relaciones:
+
+  [servers] (1) -------------> (N) [vulnerability_findings] (N) <------------- (1) [cves]
+                                             ^
+                                             | (N)
+                                             |
+                                      (0..1) |
+                                   [vulnerability_scans]
+
+  [users]               (Independiente - referenciada por username en texto)
+  [security_audit_logs] (Independiente - usa referencia polimorfica)
+
+Detalle de cada tabla:
+1. servers: Activos de red (id PK, hostname UK, ip_address, operating_system,
+   os_version, environment, is_exposed, is_outdated_os, status, location).
+   Tiene indices en hostname, ip_address, is_exposed e is_outdated_os.
+   Relacion 1:N con vulnerability_findings (cascade ALL + orphanRemoval).
+
+2. cves: Catalogo de vulnerabilidades (id PK, cve_code UK, title, description,
+   cvss_score, severity, published_date, remediation_guide).
+   Relacion 1:N con vulnerability_findings (un CVE puede estar en muchos servers).
+
+3. vulnerability_scans: Sesiones de escaneo (id PK, scan_code UK, scanner_tool,
+   status, target_range, scanned_by, source_ip, started_at, finished_at).
+   Relacion 0..1:N con vulnerability_findings (opcional, porque un auditor
+   puede reportar manualmente una falla sin un escaneo previo).
+
+4. vulnerability_findings: Tabla central que une server_id (FK obligatoria),
+   cve_id (FK obligatoria) y scan_id (FK opcional), mas puerto, protocolo,
+   status y los campos de auditoria de reporte y mitigacion.
+
+5. users: Cuentas de acceso (id PK, username UK, password BCrypt, email UK,
+   full_name, role, enabled). No tiene FK hacia auditoria a proposito: si un
+   usuario se elimina en el futuro, su nombre queda intacto en los registros
+   forenses sin romper integridad referencial.
+
+6. security_audit_logs: Bitacora forense central (id PK, event_type, action,
+   performed_by, source_ip, target_entity, target_id, details, timestamp).
+
+EXPLICACION DE LA REFERENCIA POLIMORFICA (target_entity + target_id):
+En vez de crear 5 columnas FK distintas en security_audit_logs (server_id,
+finding_id, cve_id, scan_id, user_id) donde 4 quedarian siempre en NULL, se
+usan solo 2 columnas:
+  - target_entity: indica a que tabla/entidad pertenece ("SERVER", "FINDING",
+    "CVE", "SCAN", "AUTH", "USER").
+  - target_id: indica el identificador exacto ("2", "1", "CVE-2021-44228").
+
+Ejemplos reales:
+  * SERVER_REGISTERED      | target_entity="SERVER"  | target_id="2"
+  * VULNERABILITY_REPORTED | target_entity="FINDING" | target_id="1"
+  * CVE_REGISTERED         | target_entity="CVE"     | target_id="CVE-2021-44228"
+  * USER_LOGIN_SUCCESS     | target_entity="AUTH"    | target_id="admin"
+
+Ventajas: una sola tabla audita todo el sistema y, si mañana se borra el
+servidor #2, el log forense no se pierde ni da error de clave foranea.
+
+
+7. CONSULTAS SQL NATIVAS (@Query(nativeQuery = true))
+--------------------------------------------------------------------------------
+En ServerAssetRepository:
+- Activos expuestos:
+    SELECT s.* FROM servers s WHERE s.is_exposed = 1 ORDER BY s.hostname ASC
+- SO desactualizados:
+    SELECT s.* FROM servers s WHERE s.is_outdated_os = 1
+    ORDER BY s.operating_system ASC, s.os_version ASC
+- Expuestos y desactualizados:
+    SELECT s.* FROM servers s WHERE s.is_exposed = 1 AND s.is_outdated_os = 1
+    ORDER BY s.hostname ASC
+- Expuestos con vulnerabilidades CRITICAL activas (JOIN multitable):
+    SELECT DISTINCT s.* FROM servers s
+    INNER JOIN vulnerability_findings vf ON s.id = vf.server_id
+    INNER JOIN cves c ON vf.cve_id = c.id
+    WHERE s.is_exposed = 1 AND c.severity = 'CRITICAL' AND vf.status = 'DETECTED'
+    ORDER BY s.hostname ASC
+- Distribucion de SO (proyeccion OsCountProjection):
+    SELECT operating_system AS osName, COUNT(*) AS count
+    FROM servers GROUP BY operating_system ORDER BY count DESC
+- Filtro por subred IP:
+    SELECT s.* FROM servers s WHERE s.ip_address LIKE CONCAT(:ipPrefix, '%')
+    ORDER BY s.ip_address ASC
+
+En VulnerabilityFindingRepository:
+- Activos por servidor, no mitigados por severidad (JOIN con cves), historial
+  de mitigados, busqueda por reporter_ip y verificacion de duplicados activos.
+
+En SecurityAuditLogRepository:
+- Ultimos N eventos (LIMIT), filtro por event_type, por source_ip y por
+  performed_by.
+
+
+8. COMO EJECUTAR Y PROBAR EL PROYECTO
+--------------------------------------------------------------------------------
+1. Abrir XAMPP Control Panel y encender SOLO MySQL (puerto 3306).
+   NO encender Tomcat de XAMPP (Spring Boot ya trae su propio Tomcat en 8080).
+2. Ejecutar CybersecurityDashboardApplication.java en IntelliJ o en terminal:
+      .\mvnw.cmd spring-boot:run
+3. Abrir en el navegador:
+   - Dashboard Web: http://localhost:8080/
+   - Swagger UI:    http://localhost:8080/swagger-ui.html
+4. Si sale "Port 8080 was already in use", ejecutar en PowerShell:
+      Stop-Process -Id (Get-NetTCPConnection -LocalPort 8080).OwningProcess -Force
+5. Para correr las pruebas automatizadas:
+      .\mvnw.cmd test
+
+
+9. PREGUNTAS TIPICAS DE DEFENSA ORAL (RESUMEN RAPIDO)
+--------------------------------------------------------------------------------
+- Por que JWT y no sesiones?
+  Para mantener una API REST stateless (sin sesiones en RAM), escalable y
+  consumible desde navegador, Swagger o scripts de escaneo.
+
+- Por que 5 minutos de expiracion?
+  Porque el sistema administra activos criticos y CVEs explotables; una vida
+  util muy corta reduce el riesgo ante robo de token.
+
+- Como sabe quien reporto o mitigo y desde que IP?
+  El usuario sale del token JWT validado (Authentication.getName()), nunca de
+  un campo editable por el cliente. La IP se obtiene de HttpServletRequest con
+  ClientIpUtil.
+
+- Por que @Query(nativeQuery = true)?
+  Para controlar el SQL exacto enviado a MySQL, aprovechar indices de tablas y
+  hacer JOINs y GROUP BY eficientes directamente en el motor de base de datos.
+
+- Que diferencia hay entre vulnerability_findings y security_audit_logs?
+  vulnerability_findings guarda el estado y auditoria puntual de cada falla;
+  security_audit_logs es la bitacora forense global de todos los eventos del
+  sistema usando referencia polimorfica.
+================================================================================

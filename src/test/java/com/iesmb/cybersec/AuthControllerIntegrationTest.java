@@ -57,7 +57,6 @@ class AuthControllerIntegrationTest {
         String responseJson = result.getResponse().getContentAsString();
         String token = objectMapper.readTree(responseJson).get("token").asText();
 
-        // Validar acceso exitoso con el token JWT recién obtenido
         mockMvc.perform(get("/api/servers")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())

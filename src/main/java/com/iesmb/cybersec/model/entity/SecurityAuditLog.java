@@ -39,7 +39,7 @@ public class SecurityAuditLog {
     private String sourceIp;
 
     @Column(name = "target_entity", length = 50)
-    private String targetEntity; // Ej: SERVER, FINDING, CVE, SCAN, AUTH
+    private String targetEntity;
 
     @Column(name = "target_id", length = 50)
     private String targetId;

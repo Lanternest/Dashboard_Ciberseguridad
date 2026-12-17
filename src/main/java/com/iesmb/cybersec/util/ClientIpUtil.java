@@ -29,7 +29,6 @@ public final class ClientIpUtil {
         for (String header : IP_HEADER_CANDIDATES) {
             String ipList = request.getHeader(header);
             if (ipList != null && !ipList.isBlank() && !"unknown".equalsIgnoreCase(ipList)) {
-                // Si viene una lista separada por comas, la primera es la IP cliente original
                 String clientIp = ipList.split(",")[0].trim();
                 return normalizeIp(clientIp);
             }

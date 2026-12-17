@@ -74,14 +74,12 @@ class NativeQueryRepositoriesTest {
 
         assertThat(findings).isNotEmpty();
 
-        // Verificar que los reportes registran quién, cuándo y la IP de origen
         for (VulnerabilityFinding f : findings) {
             assertThat(f.getReportedBy()).isNotBlank();
             assertThat(f.getReportedAt()).isNotNull();
             assertThat(f.getReporterIp()).isNotBlank();
         }
 
-        // Verificar consulta nativa de mitigados
         List<VulnerabilityFinding> mitigated = findingRepository.findMitigatedFindingsNative();
         assertThat(mitigated).isNotEmpty();
         for (VulnerabilityFinding m : mitigated) {

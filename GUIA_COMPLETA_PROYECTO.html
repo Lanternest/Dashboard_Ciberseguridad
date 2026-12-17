@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Completa del Proyecto - Dashboard de Ciberseguridad</title>
+    <style>
+        :root {
+            --primary: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --dark: #0f172a;
+            --text: #1e293b;
+            --muted: #475569;
+            --border: #cbd5e1;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --code-bg: #0f172a;
+            --code-text: #e2e8f0;
+            --accent-warn: #b45309;
+            --accent-danger: #b91c1c;
+            --accent-success: #15803d;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* Barra superior fija para imprimir / guardar PDF */
+        .print-bar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--dark);
+            color: #fff;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .print-bar span { font-weight: 600; font-size: 0.95rem; }
+
+        .btn-print {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-print:hover { background: #1d4ed8; }
+
+        /* Hoja principal */
+        .page {
+            max-width: 980px;
+            margin: 28px auto;
+            background: var(--card);
+            padding: 44px 48px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+        }
+
+        header.doc-header {
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 18px;
+            margin-bottom: 28px;
+        }
+
+        .doc-tag {
+            display: inline-block;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            margin: 4px 0 8px;
+            font-size: 1.95rem;
+            color: var(--dark);
+        }
+
+        .subtitle {
+            color: var(--muted);
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        h2 {
+            color: var(--primary);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+            margin-top: 34px;
+            margin-bottom: 14px;
+            font-size: 1.35rem;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            color: var(--dark);
+            margin-top: 20px;
+            margin-bottom: 8px;
+            font-size: 1.08rem;
+            page-break-after: avoid;
+        }
+
+        p, li { font-size: 0.96rem; }
+        ul, ol { padding-left: 22px; }
+        li { margin-bottom: 6px; }
+
+        code {
+            background: #e2e8f0;
+            color: #0f172a;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.88em;
+        }
+
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 14px 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            line-height: 1.45;
+            page-break-inside: avoid;
+        }
+
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+
+        /* Tablas */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0 20px;
+            font-size: 0.88rem;
+            page-break-inside: avoid;
+        }
+
+        th, td {
+            border: 1px solid var(--border);
+            padding: 9px 11px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        tr:nth-child(even) td { background: #f8fafc; }
+
+        /* Cajas destacadas */
+        .callout {
+            background: var(--primary-soft);
+            border-left: 4px solid var(--primary);
+            padding: 14px 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 16px 0;
+            page-break-inside: avoid;
+        }
+
+        .callout-warn {
+            background: #fffbeb;
+            border-left-color: #d97706;
+        }
+
+        /* Contenedor de diagramas SVG */
+        .diagram-box {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            margin: 18px 0;
+            text-align: center;
+            overflow-x: auto;
+            page-break-inside: avoid;
+        }
+
+        .diagram-caption {
+            font-size: 0.83rem;
+            color: var(--muted);
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .b-ok { background: #dcfce7; color: #166534; }
+        .b-no { background: #fee2e2; color: #991b1b; }
+        .b-info { background: #dbeafe; color: #1e40af; }
+
+        .qa-item {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            page-break-inside: avoid;
+        }
+
+        .qa-item strong { color: var(--primary); display: block; margin-bottom: 4px; }
+
+        @media print {
+            body { background: #fff; }
+            .print-bar { display: none !important; }
+            .page {
+                box-shadow: none;
+                border: none;
+                margin: 0;
+                padding: 10px 16px;
+                max-width: 100%;
+            }
+            h2 { page-break-after: avoid; }
+        }
+
+        @media (max-width: 720px) {
+            .page { padding: 20px 18px; margin: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="print-bar">
+    <span>🛡️ Guía Completa — Dashboard de Auditoría y Ciberseguridad</span>
+    <button class="btn-print" onclick="window.print()">📄 Guardar como PDF / Imprimir</button>
+</div>
+
+<main class="page">
+    <header class="doc-header">
+        <span class="doc-tag">Programación III · Documentación Técnica</span>
+        <h1>Dashboard de Auditoría y Reportes de Ciberseguridad</h1>
+        <p class="subtitle">Arquitectura MVC, conexión Frontend–Backend, Seguridad JWT (5 min), Consultas Nativas JPA y Base de Datos MySQL</p>
+    </header>
+
+    <!-- =========================================================
+         SECCIÓN 1
+         ========================================================= -->
+    <h2>1. Objetivo del Proyecto y Cumplimiento de Requisitos</h2>
+    <p>
+        El sistema es una <strong>API REST con interfaz web de administración (Dashboard SOC)</strong> desarrollada en
+        <strong>Spring Boot 3.3 + Java 21 + MySQL</strong>, orientada a administradores de sistemas y auditores de
+        ciberseguridad para registrar servidores de red, centralizar escaneos, mapear <strong>CVEs</strong> y mantener
+        una auditoría forense completa de cada evento.
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Requisito Técnico</th>
+                <th>Implementación Exacta</th>
+                <th>Archivos Clave</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Spring Security + JWT</strong></td>
+                <td>Autenticación forzada en todos los endpoints <code>/api/**</code> (stateless, sin cookies). Tokens firmados con HMAC-SHA256 y <strong>vida útil muy corta de 5 minutos (300.000 ms)</strong>. Control de acceso por roles (<code>ROLE_ADMIN</code>, <code>ROLE_AUDITOR</code>, <code>ROLE_OPERATOR</code>).</td>
+                <td><code>SecurityConfig</code>, <code>JwtTokenProvider</code>, <code>JwtAuthenticationFilter</code>, <code>JwtAuthenticationEntryPoint</code></td>
+            </tr>
+            <tr>
+                <td><strong>Spring Data JPA (<code>@Query</code> nativas)</strong></td>
+                <td>Consultas SQL nativas (<code>nativeQuery = true</code>) apoyadas en índices MySQL para filtrar activos expuestos a internet, sistemas operativos obsoletos, riesgo crítico combinado y distribución de SO.</td>
+                <td><code>ServerAssetRepository</code>, <code>VulnerabilityFindingRepository</code>, <code>SecurityAuditLogRepository</code></td>
+            </tr>
+            <tr>
+                <td><strong>MySQL (Auditoría Forense)</strong></td>
+                <td>Auditoría en 2 niveles: (1) trazabilidad directa en <code>vulnerability_findings</code> (quién reportó, cuándo, IP origen, quién mitigó, cuándo y desde qué IP) y (2) bitácora central <code>security_audit_logs</code> con referencia polimórfica.</td>
+                <td><code>VulnerabilityFinding</code>, <code>SecurityAuditLog</code>, <code>ClientIpUtil</code>, <code>SecurityAuditLogService</code></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- =========================================================
+         SECCIÓN 2
+         ========================================================= -->
+    <h2>2. Arquitectura Modelo-Vista-Controlador (MVC) por Capas</h2>
+    <p>
+        En una API REST moderna con Spring Boot, el patrón MVC se organiza en capas desacopladas. El backend responde
+        datos en <strong>JSON</strong> y el frontend (HTML + CSS + JS en <code>src/main/resources/static/</code>) junto con
+        Swagger UI actúan como la <strong>Vista</strong>.
+    </p>
+
+    <!-- DIAGRAMA 1: ARQUITECTURA MVC -->
+    <div class="diagram-box">
+        <svg viewBox="0 0 880 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de arquitectura MVC por capas">
+            <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+                </marker>
+            </defs>
+
+            <!-- Caja 1: Vista -->
+            <rect x="10" y="35" width="135" height="120" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="77" y="60" text-anchor="middle" font-weight="700" font-size="13" fill="#1e3a8a">1. VISTA / CLIENTE</text>
+            <text x="77" y="88" text-anchor="middle" font-size="11" fill="#1e293b">Dashboard Web</text>
+            <text x="77" y="104" text-anchor="middle" font-size="10" fill="#475569">(index.html + app.js)</text>
+            <text x="77" y="128" text-anchor="middle" font-size="11" fill="#1e293b">Swagger UI</text>
+            <text x="77" y="143" text-anchor="middle" font-size="10" fill="#475569">(/swagger-ui.html)</text>
+
+            <!-- Flecha 1->2 -->
+            <line x1="145" y1="85" x2="180" y2="85" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+            <text x="162" y="75" text-anchor="middle" font-size="9" fill="#475569">JWT</text>
+
+            <!-- Caja 2: Seguridad -->
+            <rect x="182" y="35" width="130" height="120" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="247" y="60" text-anchor="middle" font-weight="700" font-size="12" fill="#92400e">2. SEGURIDAD</text>
+            <text x="247" y="88" text-anchor="middle" font-size="11" fill="#1e293b">JwtAuthFilter</text>
+            <text x="247" y="108" text-anchor="middle" font-size="10" fill="#475569">Valida firma HS256</text>
+            <text x="247" y="124" text-anchor="middle" font-size="10" fill="#475569">y vigencia (5 min)</text>
+            <text x="247" y="142" text-anchor="middle" font-size="10" fill="#b91c1c">Sin token -> 401</text>
+
+            <!-- Flecha 2->3 -->
+            <line x1="312" y1="85" x2="345" y2="85" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <!-- Caja 3: Controller -->
+            <rect x="347" y="35" width="130" height="120" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+            <text x="412" y="60" text-anchor="middle" font-weight="700" font-size="12" fill="#155e75">3. CONTROLLER</text>
+            <text x="412" y="86" text-anchor="middle" font-size="10" fill="#1e293b">AuthController</text>
+            <text x="412" y="102" text-anchor="middle" font-size="10" fill="#1e293b">ServerAssetCtrl</text>
+            <text x="412" y="118" text-anchor="middle" font-size="10" fill="#1e293b">FindingCtrl</text>
+            <text x="412" y="138" text-anchor="middle" font-size="10" fill="#0e7490">@Valid + Roles</text>
+
+            <!-- Flecha 3->4 -->
+            <line x1="477" y1="85" x2="510" y2="85" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <!-- Caja 4: Service -->
+            <rect x="512" y="35" width="135" height="120" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+            <text x="579" y="60" text-anchor="middle" font-weight="700" font-size="12" fill="#166534">4. SERVICE</text>
+            <text x="579" y="86" text-anchor="middle" font-size="10" fill="#1e293b">Lógica de negocio</text>
+            <text x="579" y="103" text-anchor="middle" font-size="10" fill="#1e293b">@Transactional</text>
+            <text x="579" y="120" text-anchor="middle" font-size="10" fill="#1e293b">ClientIpUtil</text>
+            <text x="579" y="137" text-anchor="middle" font-size="10" fill="#166534">AuditLogService</text>
+
+            <!-- Flecha 4->5 -->
+            <line x1="647" y1="85" x2="680" y2="85" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+            <!-- Caja 5: Modelo & MySQL -->
+            <rect x="682" y="25" width="185" height="145" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+            <text x="774" y="48" text-anchor="middle" font-weight="700" font-size="12" fill="#0f172a">5. MODELO Y MYSQL</text>
+            <rect x="698" y="58" width="153" height="44" rx="6" fill="#e2e8f0" stroke="#64748b"/>
+            <text x="774" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">Repositorios JPA</text>
+            <text x="774" y="92" text-anchor="middle" font-size="10" fill="#334155">@Query(nativeQuery=true)</text>
+            <rect x="698" y="112" width="153" height="46" rx="6" fill="#1e293b"/>
+            <text x="774" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#38bdf8">MySQL</text>
+            <text x="774" y="148" text-anchor="middle" font-size="10" fill="#e2e8f0">cybersec_dashboard_db</text>
+
+            <!-- Flecha retorno JSON -->
+            <path d="M 412 155 L 412 188 L 77 188 L 77 158" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
+            <text x="245" y="182" text-anchor="middle" font-size="10" font-weight="600" fill="#1d4ed8">Respuesta HTTP 200 / 201 + DTO Response (JSON)</text>
+        </svg>
+        <div class="diagram-caption">Diagrama 1: Recorrido de una petición HTTP a través de las capas del proyecto.</div>
+    </div>
+
+    <h3>¿Por qué se usan DTOs en lugar de devolver las Entidades JPA?</h3>
+    <ul>
+        <li><strong>Seguridad:</strong> Evitan exponer campos internos o contraseñas hasheadas.</li>
+        <li><strong>Sin bucles infinitos:</strong> Previenen recursión infinita en relaciones bidireccionales (<code>ServerAsset</code> ↔ <code>VulnerabilityFinding</code>).</li>
+        <li><strong>Validación aislada:</strong> Las reglas <code>@NotBlank</code>, <code>@Pattern</code>, <code>@Min</code> y <code>@Max</code> viven en <code>dto/request/</code>.</li>
+        <li><strong>Respuestas a medida:</strong> Aplanan datos relacionados (por ejemplo, <code>serverHostname</code> + <code>cveCode</code> + auditoría) en un JSON limpio para el frontend.</li>
+    </ul>
+
+    <!-- =========================================================
+         SECCIÓN 3
+         ========================================================= -->
+    <h2>3. Conexión entre el Frontend y el Backend</h2>
+    <p>
+        El frontend (<code>index.html</code>, <code>css/styles.css</code>, <code>js/app.js</code>) vive dentro de
+        <code>src/main/resources/static/</code> y lo sirve el mismo Tomcat embebido de Spring Boot en
+        <code>http://localhost:8080/</code>. No requiere Node.js ni levantar un segundo servidor.
+    </p>
+
+    <!-- DIAGRAMA 2: CONEXIÓN FRONT-BACK -->
+    <div class="diagram-box">
+        <svg viewBox="0 0 860 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de conexión Frontend y Backend con JWT">
+            <defs>
+                <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#1e293b"/>
+                </marker>
+            </defs>
+
+            <!-- Columnas -->
+            <rect x="20" y="15" width="180" height="36" rx="8" fill="#1e293b"/>
+            <text x="110" y="38" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">Navegador (app.js)</text>
+            <line x1="110" y1="51" x2="110" y2="205" stroke="#94a3b8" stroke-dasharray="4,4"/>
+
+            <rect x="330" y="15" width="200" height="36" rx="8" fill="#d97706"/>
+            <text x="430" y="38" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">Spring Security + JWT Filter</text>
+            <line x1="430" y1="51" x2="430" y2="205" stroke="#94a3b8" stroke-dasharray="4,4"/>
+
+            <rect x="650" y="15" width="190" height="36" rx="8" fill="#1d4ed8"/>
+            <text x="745" y="38" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">API REST (/api/**) + MySQL</text>
+            <line x1="745" y1="51" x2="745" y2="205" stroke="#94a3b8" stroke-dasharray="4,4"/>
+
+            <!-- Paso 1 -->
+            <line x1="110" y1="78" x2="425" y2="78" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arr2)"/>
+            <text x="268" y="72" text-anchor="middle" font-size="10.5" fill="#0f172a">1. GET / (permitAll en SecurityConfig)</text>
+            <line x1="425" y1="95" x2="115" y2="95" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arr2)"/>
+            <text x="268" y="109" text-anchor="middle" font-size="10" fill="#166534">Entrega index.html + styles.css + app.js</text>
+
+            <!-- Paso 2 -->
+            <line x1="110" y1="132" x2="740" y2="132" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arr2)"/>
+            <text x="430" y="126" text-anchor="middle" font-size="10.5" fill="#0f172a">2. POST /api/auth/login { username, password }</text>
+            <line x1="740" y1="150" x2="115" y2="150" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr2)"/>
+            <text x="430" y="164" text-anchor="middle" font-size="10" fill="#1d4ed8">200 OK { token, expiresInSeconds: 300, role } -> guarda en sessionStorage</text>
+
+            <!-- Paso 3 -->
+            <line x1="110" y1="186" x2="425" y2="186" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arr2)"/>
+            <text x="268" y="180" text-anchor="middle" font-size="10" fill="#0f172a">3. apiFetch('/api/servers/exposed') + Bearer JWT</text>
+            <line x1="430" y1="186" x2="740" y2="186" stroke="#16a34a" stroke-width="1.8" marker-end="url(#arr2)"/>
+            <text x="585" y="180" text-anchor="middle" font-size="10" fill="#166534">Token válido -> ejecuta SQL nativo</text>
+        </svg>
+        <div class="diagram-caption">Diagrama 2: Flujo de comunicación HTTP/JSON y autenticación entre app.js y Spring Boot.</div>
+    </div>
+
+    <ol>
+        <li><strong>Función puente <code>apiFetch()</code>:</strong> Todas las peticiones del frontend pasan por esta función, que adjunta el header <code>Authorization: Bearer &lt;token&gt;</code> automáticamente.</li>
+        <li><strong>Sesión en <code>sessionStorage</code>:</strong> Al iniciar sesión se guardan <code>token</code>, <code>username</code>, <code>role</code> y <code>expiresAt</code>. Al recargar la pestaña se conserva la sesión, pero al cerrarla o vencer los 5 minutos se borra.</li>
+        <li><strong>Temporizador regresivo en vivo:</strong> Un <code>setInterval</code> actualiza el reloj <code>05:00</code> cada segundo. Si falta menos de 1 minuto cambia a rojo; si llega a <code>00:00</code> o el servidor responde <code>401 Unauthorized</code>, ejecuta <code>logout()</code> automáticamente.</li>
+    </ol>
+
+    <!-- =========================================================
+         SECCIÓN 4
+         ========================================================= -->
+    <h2>4. Seguridad: Spring Security 6, JWT de Vida Corta y Roles (RBAC)</h2>
+    <p>
+        La aplicación utiliza <code>SessionCreationPolicy.STATELESS</code> (no guarda sesiones en memoria del servidor) y
+        tokens firmados con <strong>HMAC-SHA256</strong> cuya vigencia está fijada en
+        <code>security.jwt.expiration-ms=300000</code> (<strong>5 minutos</strong>). Cada controlador aplica control de
+        permisos mediante <code>@PreAuthorize</code>:
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Operación / Endpoint</th>
+                <th>ROLE_ADMIN</th>
+                <th>ROLE_AUDITOR</th>
+                <th>ROLE_OPERATOR</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Ver servidores y filtros nativos (<code>GET /api/servers/**</code>)</td>
+                <td><span class="badge b-ok">Permitido</span></td>
+                <td><span class="badge b-ok">Permitido</span></td>
+                <td><span class="badge b-ok">Permitido</span></td>
+            </tr>
+            <tr>
+                <td>Registrar / Actualizar servidor (<code>POST / PUT /api/servers</code>)</td>
+                <td><span class="badge b-ok">Permitido</span></td>
+                <td><span class="badge b-no">403 Forbidden</span></td>
+                <td><span class="badge b-ok">Permitido</span></td>
+            </tr>
+            <tr>
+                <td>Eliminar servidor (<code>DELETE /api/servers/{id}</code>)</td>
+                <td><span class="badge b-ok">Permitido</span></td>
+                <td><span class="badge b-no">403 Forbidden</span></td>
+                <td><span class="badge b-no">403 Forbidden</span></td>
+            </tr>
+            <tr>
+                <td>Registrar CVE en catálogo (<code>POST /api/cves</code>)</td>
+                <td><span class="badge b-ok">Permitido</span></td>
+                <td><span class="badge b-ok">Permitido</span></td>
+                <td><span class="badge b-no">403 Forbidden</span></td>
+            </tr>
+            <tr>
+                <td>Reportar vulnerabilidad (<code>POST /api/findings</code>)</td>
+                <td><span class="badge b-ok">Permitido</span></td>
+                <td><span class="badge b-ok">Permitido</span></td>
+                <td><span class="badge b-ok">Permitido</span></td>
+            </tr>
+            <tr>
+                <td>Mitigar vulnerabilidad (<code>PUT /api/findings/{id}/mitigate</code>)</td>
+                <td><span class="badge b-ok">Permitido</span></td>
+                <td><span class="badge b-no">403 Forbidden</span></td>
+                <td><span class="badge b-ok">Permitido</span></td>
+            </tr>
+            <tr>
+                <td>Ver logs de auditoría forense (<code>GET /api/audit-logs/**</code>)</td>
+                <td><span class="badge b-ok">Permitido</span></td>
+                <td><span class="badge b-ok">Permitido</span></td>
+                <td><span class="badge b-no">403 Forbidden</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- =========================================================
+         SECCIÓN 5
+         ========================================================= -->
+    <h2>5. Flujo Central: Reporte y Mitigación con Auditoría Automática</h2>
+    <p>
+        Uno de los puntos más importantes del proyecto es que <strong>el usuario nunca puede falsificar quién reportó o
+        mitigó una falla</strong>: el nombre de usuario se toma directamente del token JWT validado
+        (<code>Authentication.getName()</code>) y la IP se extrae del <code>HttpServletRequest</code> mediante
+        <code>ClientIpUtil</code>.
+    </p>
+
+    <!-- DIAGRAMA 3: REPORTE Y MITIGACION -->
+    <div class="diagram-box">
+        <svg viewBox="0 0 860 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flujo de reporte y mitigación con auditoría">
+            <defs>
+                <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+                </marker>
+            </defs>
+
+            <!-- Bloque Reporte -->
+            <rect x="15" y="18" width="245" height="150" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+            <text x="137" y="42" text-anchor="middle" font-weight="700" font-size="12" fill="#991b1b">1. REPORTE (POST /api/findings)</text>
+            <text x="28" y="66" font-size="10.5" fill="#1e293b">• Verifica Server + CVE existentes</text>
+            <text x="28" y="84" font-size="10.5" fill="#1e293b">• Evita duplicado activo (SQL nativo)</text>
+            <text x="28" y="102" font-size="10.5" fill="#1e293b">• Estado inicial: DETECTED</text>
+            <text x="28" y="122" font-size="10.5" font-weight="700" fill="#991b1b">Guarda Auditoría:</text>
+            <text x="28" y="139" font-size="10" fill="#475569">reported_by (JWT), reported_at,</text>
+            <text x="28" y="154" font-size="10" fill="#475569">reporter_ip (ClientIpUtil)</text>
+
+            <line x1="260" y1="92" x2="305" y2="92" stroke="#334155" stroke-width="2" marker-end="url(#arr3)"/>
+
+            <!-- Bloque Mitigación -->
+            <rect x="307" y="18" width="250" height="150" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+            <text x="432" y="42" text-anchor="middle" font-weight="700" font-size="12" fill="#166534">2. MITIGACIÓN (PUT /.../mitigate)</text>
+            <text x="320" y="66" font-size="10.5" fill="#1e293b">• Solo ROLE_ADMIN / ROLE_OPERATOR</text>
+            <text x="320" y="84" font-size="10.5" fill="#1e293b">• Verifica que no esté ya mitigada</text>
+            <text x="320" y="102" font-size="10.5" fill="#1e293b">• Cambia estado a: MITIGATED</text>
+            <text x="320" y="122" font-size="10.5" font-weight="700" fill="#166534">Guarda Remediación:</text>
+            <text x="320" y="139" font-size="10" fill="#475569">mitigated_by, mitigated_at,</text>
+            <text x="320" y="154" font-size="10" fill="#475569">mitigator_ip, mitigation_notes</text>
+
+            <line x1="557" y1="92" x2="602" y2="92" stroke="#334155" stroke-width="2" marker-end="url(#arr3)"/>
+
+            <!-- Bloque Auditoria Forense -->
+            <rect x="604" y="18" width="240" height="150" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="724" y="42" text-anchor="middle" font-weight="700" font-size="12" fill="#1e3a8a">3. BITÁCORA FORENSE (MySQL)</text>
+            <text x="617" y="68" font-size="10.5" fill="#1e293b">En ambos pasos se inserta un</text>
+            <text x="617" y="85" font-size="10.5" fill="#1e293b">evento en security_audit_logs:</text>
+            <text x="617" y="108" font-size="10" font-weight="700" fill="#1d4ed8">• VULNERABILITY_REPORTED</text>
+            <text x="617" y="126" font-size="10" font-weight="700" fill="#15803d">• VULNERABILITY_MITIGATED</text>
+            <text x="617" y="150" font-size="10" fill="#475569">Con target_entity="FINDING" + ID</text>
+        </svg>
+        <div class="diagram-caption">Diagrama 3: Ciclo de vida auditado de una vulnerabilidad desde su detección hasta su mitigación.</div>
+    </div>
+
+    <h3>Resumen de otros flujos del sistema</h3>
+    <ul>
+        <li><strong>Arranque y Sembrado (<code>DataInitializer</code>):</strong> Al iniciar Spring Boot, si la tabla <code>users</code> está vacía, carga automáticamente los 3 usuarios (<code>admin/Admin123!</code>, <code>auditor/Auditor123!</code>, <code>operator/Operator123!</code>), 5 CVEs reales, 5 servidores, 2 escaneos, 4 hallazgos y 3 logs iniciales.</li>
+        <li><strong>Manejo Global de Errores (<code>GlobalExceptionHandler</code>):</strong> Intercepta excepciones y devuelve JSON homogéneo (<code>404</code>, <code>400</code> con detalle por campo, <code>401</code>, <code>403</code>, <code>500</code>).</li>
+    </ul>
+
+    <!-- =========================================================
+         SECCIÓN 6
+         ========================================================= -->
+    <h2>6. Base de Datos MySQL: Las 6 Tablas y sus Relaciones</h2>
+    <p>
+        La base de datos <code>cybersec_dashboard_db</code> está compuesta por <strong>6 tablas</strong>. La tabla central
+        que une el inventario de red con los CVEs y escaneos es <code>vulnerability_findings</code>.
+    </p>
+
+    <!-- DIAGRAMA 4: ENTIDAD RELACIÓN (ER) -->
+    <div class="diagram-box">
+        <svg viewBox="0 0 880 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama Entidad Relación de las 6 tablas MySQL">
+            <defs>
+                <marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"/>
+                </marker>
+            </defs>
+
+            <!-- Tabla: servers -->
+            <rect x="15" y="20" width="210" height="175" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+            <rect x="15" y="20" width="210" height="28" rx="8" fill="#1d4ed8"/>
+            <text x="120" y="39" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">servers</text>
+            <text x="25" y="66" font-size="10.5" font-weight="700" fill="#0f172a">PK  id (BIGINT)</text>
+            <text x="25" y="83" font-size="10.5" fill="#1e293b">UK  hostname</text>
+            <text x="25" y="100" font-size="10.5" fill="#1e293b">    ip_address</text>
+            <text x="25" y="117" font-size="10.5" fill="#1e293b">    operating_system / os_version</text>
+            <text x="25" y="134" font-size="10.5" fill="#1e293b">    environment / status</text>
+            <text x="25" y="151" font-size="10.5" font-weight="700" fill="#b45309">IDX is_exposed (BOOLEAN)</text>
+            <text x="25" y="168" font-size="10.5" font-weight="700" fill="#b45309">IDX is_outdated_os (BOOLEAN)</text>
+
+            <!-- Tabla: vulnerability_findings (CENTRAL) -->
+            <rect x="315" y="15" width="250" height="225" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2.2"/>
+            <rect x="315" y="15" width="250" height="28" rx="8" fill="#dc2626"/>
+            <text x="440" y="34" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">vulnerability_findings</text>
+            <text x="327" y="61" font-size="10.5" font-weight="700" fill="#0f172a">PK  id (BIGINT)</text>
+            <text x="327" y="78" font-size="10.5" font-weight="700" fill="#1d4ed8">FK  server_id (NOT NULL)</text>
+            <text x="327" y="95" font-size="10.5" font-weight="700" fill="#1d4ed8">FK  cve_id (NOT NULL)</text>
+            <text x="327" y="112" font-size="10.5" font-weight="700" fill="#0891b2">FK  scan_id (NULLABLE)</text>
+            <text x="327" y="129" font-size="10.5" fill="#1e293b">    port / protocol / status</text>
+            <line x1="325" y1="138" x2="555" y2="138" stroke="#e2e8f0"/>
+            <text x="327" y="154" font-size="10" font-weight="700" fill="#991b1b">Auditoría Reporte:</text>
+            <text x="327" y="169" font-size="10" fill="#475569">reported_by, reported_at, reporter_ip</text>
+            <text x="327" y="191" font-size="10" font-weight="700" fill="#15803d">Auditoría Mitigación:</text>
+            <text x="327" y="206" font-size="10" fill="#475569">mitigated_by, mitigated_at, mitigator_ip</text>
+            <text x="327" y="221" font-size="10" fill="#475569">mitigation_notes</text>
+
+            <!-- Tabla: cves -->
+            <rect x="655" y="20" width="210" height="165" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+            <rect x="655" y="20" width="210" height="28" rx="8" fill="#7c3aed"/>
+            <text x="760" y="39" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">cves</text>
+            <text x="665" y="66" font-size="10.5" font-weight="700" fill="#0f172a">PK  id (BIGINT)</text>
+            <text x="665" y="83" font-size="10.5" fill="#1e293b">UK  cve_code (CVE-YYYY-NNNN)</text>
+            <text x="665" y="100" font-size="10.5" fill="#1e293b">    title / description</text>
+            <text x="665" y="117" font-size="10.5" fill="#1e293b">    cvss_score (0.0 - 10.0)</text>
+            <text x="665" y="134" font-size="10.5" font-weight="700" fill="#7c3aed">IDX severity (CRITICAL..LOW)</text>
+            <text x="665" y="151" font-size="10.5" fill="#1e293b">    published_date</text>
+            <text x="665" y="168" font-size="10.5" fill="#1e293b">    remediation_guide</text>
+
+            <!-- Tabla: vulnerability_scans -->
+            <rect x="330" y="275" width="220" height="105" rx="8" fill="#ffffff" stroke="#0891b2" stroke-width="2"/>
+            <rect x="330" y="275" width="220" height="26" rx="8" fill="#0891b2"/>
+            <text x="440" y="293" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">vulnerability_scans</text>
+            <text x="342" y="317" font-size="10" font-weight="700" fill="#0f172a">PK  id | UK scan_code</text>
+            <text x="342" y="333" font-size="10" fill="#1e293b">    scanner_tool / status</text>
+            <text x="342" y="349" font-size="10" fill="#1e293b">    target_range / scanned_by</text>
+            <text x="342" y="365" font-size="10" fill="#1e293b">    source_ip / started_at / finished_at</text>
+
+            <!-- Tabla: users (Desacoplada) -->
+            <rect x="15" y="245" width="225" height="135" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="2" stroke-dasharray="5,3"/>
+            <rect x="15" y="245" width="225" height="26" rx="8" fill="#475569"/>
+            <text x="127" y="263" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">users (Autenticación)</text>
+            <text x="27" y="288" font-size="10" font-weight="700" fill="#0f172a">PK  id (BIGINT)</text>
+            <text x="27" y="304" font-size="10" fill="#1e293b">UK  username / email</text>
+            <text x="27" y="320" font-size="10" fill="#1e293b">    password (BCrypt hash)</text>
+            <text x="27" y="336" font-size="10" fill="#1e293b">    role (ADMIN/AUDITOR/OPERATOR)</text>
+            <text x="27" y="355" font-size="9.5" fill="#64748b" font-style="italic">Sin FK hacia auditoría para</text>
+            <text x="27" y="368" font-size="9.5" fill="#64748b" font-style="italic">preservar historial forense.</text>
+
+            <!-- Tabla: security_audit_logs (Desacoplada polimórfica) -->
+            <rect x="630" y="235" width="235" height="145" rx="8" fill="#f8fafc" stroke="#0f172a" stroke-width="2" stroke-dasharray="5,3"/>
+            <rect x="630" y="235" width="235" height="26" rx="8" fill="#0f172a"/>
+            <text x="747" y="253" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">security_audit_logs</text>
+            <text x="642" y="278" font-size="10" font-weight="700" fill="#0f172a">PK  id (BIGINT)</text>
+            <text x="642" y="294" font-size="10" fill="#1e293b">    event_type / action</text>
+            <text x="642" y="310" font-size="10" fill="#1e293b">    performed_by / source_ip</text>
+            <text x="642" y="326" font-size="10" font-weight="700" fill="#1d4ed8">    target_entity + target_id</text>
+            <text x="642" y="342" font-size="10" fill="#1e293b">    details / timestamp</text>
+            <text x="642" y="364" font-size="9.5" fill="#1d4ed8" font-style="italic">Referencia polimórfica a cualquier tabla</text>
+
+            <!-- Líneas de relación -->
+            <!-- servers 1 -> N findings -->
+            <line x1="225" y1="80" x2="313" y2="80" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr4)"/>
+            <text x="236" y="73" font-size="11" font-weight="700" fill="#1d4ed8">1</text>
+            <text x="295" y="73" font-size="11" font-weight="700" fill="#dc2626">N</text>
+
+            <!-- cves 1 -> N findings -->
+            <line x1="655" y1="95" x2="567" y2="95" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr4)"/>
+            <text x="640" y="88" font-size="11" font-weight="700" fill="#7c3aed">1</text>
+            <text x="577" y="88" font-size="11" font-weight="700" fill="#dc2626">N</text>
+
+            <!-- scans 0..1 -> N findings -->
+            <line x1="440" y1="275" x2="440" y2="243" stroke="#0891b2" stroke-width="2" marker-end="url(#arr4)"/>
+            <text x="448" y="269" font-size="10" font-weight="700" fill="#0891b2">0..1</text>
+            <text x="448" y="253" font-size="10" font-weight="700" fill="#dc2626">N</text>
+        </svg>
+        <div class="diagram-caption">Diagrama 4: Modelo Entidad-Relación de cybersec_dashboard_db en MySQL.</div>
+    </div>
+
+    <div class="callout">
+        <strong>¿Qué es la Referencia Polimórfica en <code>security_audit_logs</code>?</strong><br>
+        En lugar de crear 5 columnas de clave foránea distintas (<code>server_id</code>, <code>finding_id</code>, <code>cve_id</code>,
+        <code>scan_id</code>, <code>user_id</code>) donde 4 siempre quedarían en <code>NULL</code>, la tabla usa solo <strong>2 columnas</strong>:
+        <code>target_entity</code> (qué tipo de entidad fue afectada: <code>"SERVER"</code>, <code>"FINDING"</code>, <code>"CVE"</code>, <code>"AUTH"</code>)
+        y <code>target_id</code> (su identificador: <code>"2"</code>, <code>"1"</code>, <code>"CVE-2021-44228"</code>).
+        Así, una sola bitácora audita todo el sistema y, si se borra un servidor en el futuro, la evidencia forense nunca se pierde.
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>event_type</th>
+                <th>performed_by</th>
+                <th>source_ip</th>
+                <th>target_entity</th>
+                <th>target_id</th>
+                <th>Significado</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>SERVER_REGISTERED</code></td>
+                <td>admin</td>
+                <td>127.0.0.1</td>
+                <td><code>SERVER</code></td>
+                <td><code>2</code></td>
+                <td>Se registró el servidor #2 en <code>servers</code></td>
+            </tr>
+            <tr>
+                <td><code>VULNERABILITY_REPORTED</code></td>
+                <td>auditor</td>
+                <td>192.168.10.55</td>
+                <td><code>FINDING</code></td>
+                <td><code>1</code></td>
+                <td>Se reportó el hallazgo #1 en <code>vulnerability_findings</code></td>
+            </tr>
+            <tr>
+                <td><code>CVE_REGISTERED</code></td>
+                <td>admin</td>
+                <td>127.0.0.1</td>
+                <td><code>CVE</code></td>
+                <td><code>CVE-2021-44228</code></td>
+                <td>Se dio de alta Log4Shell en <code>cves</code></td>
+            </tr>
+            <tr>
+                <td><code>USER_LOGIN_SUCCESS</code></td>
+                <td>admin</td>
+                <td>127.0.0.1</td>
+                <td><code>AUTH</code></td>
+                <td><code>admin</code></td>
+                <td>Inicio de sesión exitoso con JWT</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- =========================================================
+         SECCIÓN 7
+         ========================================================= -->
+    <h2>7. Consultas SQL Nativas (<code>@Query(nativeQuery = true)</code>)</h2>
+    <p>Se utilizan consultas SQL nativas para aprovechar directamente los índices de MySQL y ejecutar filtros y <code>JOIN</code> de alto rendimiento:</p>
+
+<pre><code>-- 1. Activos de red expuestos a internet (GET /api/servers/exposed)
+SELECT s.* FROM servers s WHERE s.is_exposed = 1 ORDER BY s.hostname ASC;
+
+-- 2. Sistemas operativos desactualizados (GET /api/servers/outdated-os)
+SELECT s.* FROM servers s WHERE s.is_outdated_os = 1 ORDER BY s.operating_system ASC, s.os_version ASC;
+
+-- 3. Riesgo combinado: expuestos + SO desactualizado (GET /api/servers/exposed-and-outdated)
+SELECT s.* FROM servers s WHERE s.is_exposed = 1 AND s.is_outdated_os = 1 ORDER BY s.hostname ASC;
+
+-- 4. Riesgo crítico: expuestos con vulnerabilidades CRITICAL activas (GET /api/servers/critical-risk)
+SELECT DISTINCT s.* FROM servers s
+INNER JOIN vulnerability_findings vf ON s.id = vf.server_id
+INNER JOIN cves c ON vf.cve_id = c.id
+WHERE s.is_exposed = 1 AND c.severity = 'CRITICAL' AND vf.status = 'DETECTED'
+ORDER BY s.hostname ASC;
+
+-- 5. Distribución de sistemas operativos (Proyección OsCountProjection)
+SELECT operating_system AS osName, COUNT(*) AS count FROM servers GROUP BY operating_system ORDER BY count DESC;</code></pre>
+
+    <!-- =========================================================
+         SECCIÓN 8
+         ========================================================= -->
+    <h2>8. Mapa Rápido: Frontend ➔ Endpoint ➔ Service ➔ Tablas MySQL</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Acción en el Dashboard</th>
+                <th>Endpoint REST</th>
+                <th>Service</th>
+                <th>Tablas MySQL</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Iniciar sesión</td>
+                <td><code>POST /api/auth/login</code></td>
+                <td><code>AuthService</code></td>
+                <td>Lee <code>users</code> · Inserta <code>security_audit_logs</code></td>
+            </tr>
+            <tr>
+                <td>Ver tarjetas de métricas</td>
+                <td><code>GET /api/dashboard/metrics</code></td>
+                <td><code>DashboardReportService</code></td>
+                <td>Lee <code>servers</code>, <code>vulnerability_findings</code>, <code>cves</code></td>
+            </tr>
+            <tr>
+                <td>Filtrar servidores (Nativas)</td>
+                <td><code>GET /api/servers/{filtro}</code></td>
+                <td><code>ServerAssetService</code></td>
+                <td>Lee <code>servers</code> (+ <code>JOIN</code> con <code>findings</code>/<code>cves</code>)</td>
+            </tr>
+            <tr>
+                <td>Registrar servidor</td>
+                <td><code>POST /api/servers</code></td>
+                <td><code>ServerAssetService</code></td>
+                <td>Inserta <code>servers</code> + <code>security_audit_logs</code></td>
+            </tr>
+            <tr>
+                <td>Reportar vulnerabilidad</td>
+                <td><code>POST /api/findings</code></td>
+                <td><code>VulnerabilityFindingService</code></td>
+                <td>Lee <code>servers</code>/<code>cves</code> · Inserta <code>vulnerability_findings</code> + <code>security_audit_logs</code></td>
+            </tr>
+            <tr>
+                <td>Mitigar vulnerabilidad</td>
+                <td><code>PUT /api/findings/{id}/mitigate</code></td>
+                <td><code>VulnerabilityFindingService</code></td>
+                <td>Actualiza <code>vulnerability_findings</code> + Inserta <code>security_audit_logs</code></td>
+            </tr>
+            <tr>
+                <td>Ver auditoría forense</td>
+                <td><code>GET /api/audit-logs/recent</code></td>
+                <td><code>SecurityAuditLogService</code></td>
+                <td>Lee <code>security_audit_logs</code></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- =========================================================
+         SECCIÓN 9
+         ========================================================= -->
+    <h2>9. Cómo Ejecutar y Probar el Proyecto</h2>
+    <div class="callout callout-warn">
+        <strong>Importante en XAMPP:</strong> Enciende <strong>únicamente MySQL</strong> (puerto 3306).
+        <strong>No enciendas Tomcat en XAMPP</strong>, ya que Spring Boot incluye su propio Tomcat embebido en el puerto 8080.
+    </div>
+    <ol>
+        <li>Inicia <code>CybersecurityDashboardApplication.java</code> desde IntelliJ o ejecuta <code>.\mvnw.cmd spring-boot:run</code>.</li>
+        <li>Abre el <strong>Dashboard Web</strong> en <code>http://localhost:8080/</code> o <strong>Swagger UI</strong> en <code>http://localhost:8080/swagger-ui.html</code>.</li>
+        <li>Usuarios de prueba: <code>admin / Admin123!</code> · <code>auditor / Auditor123!</code> · <code>operator / Operator123!</code>.</li>
+        <li>Si alguna vez aparece <em>Port 8080 was already in use</em>, libera el puerto en PowerShell con:
+            <pre><code>Stop-Process -Id (Get-NetTCPConnection -LocalPort 8080).OwningProcess -Force</code></pre>
+        </li>
+    </ol>
+
+    <!-- =========================================================
+         SECCIÓN 10
+         ========================================================= -->
+    <h2>10. Preguntas Frecuentes para la Defensa Oral</h2>
+
+    <div class="qa-item">
+        <strong>1. ¿Por qué usaron JWT en lugar de sesiones tradicionales con cookies?</strong>
+        Porque una API REST debe ser <em>stateless</em> (sin sesiones en memoria RAM). El token firmado permite escalar el backend, consumir la API desde navegador, Swagger o scripts de escaneo y validar identidad y roles en cada request.
+    </div>
+
+    <div class="qa-item">
+        <strong>2. ¿Por qué el token expira en solo 5 minutos?</strong>
+        Por la sensibilidad crítica de los datos (IPs de servidores, sistemas obsoletos y CVEs explotables). Una vida útil muy corta reduce al mínimo la ventana de explotación si un token es robado.
+    </div>
+
+    <div class="qa-item">
+        <strong>3. ¿Cómo garantiza el sistema quién reportó o mitigó y desde qué IP?</strong>
+        El nombre de usuario se extrae directamente del token JWT validado (<code>Authentication.getName()</code>), nunca del JSON enviado por el usuario. La IP de origen se obtiene del <code>HttpServletRequest</code> a través de <code>ClientIpUtil</code>.
+    </div>
+
+    <div class="qa-item">
+        <strong>4. ¿Por qué usar <code>@Query(nativeQuery = true)</code>?</strong>
+        Permite controlar exactamente el SQL ejecutado en MySQL, aprovechar los índices de <code>is_exposed</code> e <code>is_outdated_os</code>, realizar <code>JOIN</code> multitable con <code>DISTINCT</code> y ejecutar agregaciones <code>GROUP BY</code> eficientes.
+    </div>
+
+    <div class="qa-item">
+        <strong>5. ¿Qué diferencia hay entre la auditoría de <code>vulnerability_findings</code> y <code>security_audit_logs</code>?</strong>
+        <code>vulnerability_findings</code> registra el ciclo de vida puntual de cada falla (reporte y mitigación). <code>security_audit_logs</code> es la bitácora forense transversal que registra todos los eventos del sistema usando referencia polimórfica (<code>target_entity</code> + <code>target_id</code>).
+    </div>
+</main>
+
+</body>
+</html>

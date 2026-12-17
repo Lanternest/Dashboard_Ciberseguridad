@@ -25,7 +25,7 @@ public class Cve {
     private Long id;
 
     @Column(name = "cve_code", nullable = false, unique = true, length = 30)
-    private String cveCode; // Ej: CVE-2021-44228
+    private String cveCode;
 
     @Column(nullable = false, length = 200)
     private String title;
@@ -34,7 +34,7 @@ public class Cve {
     private String description;
 
     @Column(name = "cvss_score")
-    private Double cvssScore; // Ej: 9.8
+    private Double cvssScore;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
